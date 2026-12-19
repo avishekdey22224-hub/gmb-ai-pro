@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GMB AI Pro — Free Google Business Profile Suite</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%231a73e8%22/><text y=%22.9em%22 x=%2214%22 font-size=%2270%22>📍</text></svg>">
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --primary-light: #e8f0fe;
+      --success: #188038;
+      --success-bg: #e6f4ea;
+      --warning: #e37400;
+      --warning-bg: #fef7e0;
+      --danger: #d93025;
+      --danger-bg: #fce8e6;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 100;
+      transition: transform 0.25s ease;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 16px;
+    }
+    .brand-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1a73e8, #34a853);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand span { font-size: 11px; color: #94a3b8; display: block; }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 4px;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .api-pill {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .dot.ok { background: #22c55e; }
+    .dot.warn { background: #f59e0b; }
+
+    /* Main Layout */
+    .main {
+      margin-left: 260px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .page-title { font-size: 18px; font-weight: 700; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .content { padding: 24px; max-width: 1120px; width: 100%; margin: 0 auto; }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .card-sub { font-size: 13px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .stat-val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    input[type="text"], input[type="url"], input[type="password"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.12);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #136b2e; }
+    .btn-outline { background: #fff; color: var(--text); border-color: #d1d5db; }
+    .btn-outline:hover { background: #f9fafb; border-color: #9ca3af; }
+    .btn-soft { background: var(--primary-light); color: var(--primary); }
+    .btn-soft:hover { background: #d2e3fc; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    /* Output Box */
+    .output-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 14px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.6;
+      position: relative;
+    }
+    .reply-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .reply-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .badge.green { background: var(--success-bg); color: var(--success); }
+    .badge.amber { background: var(--warning-bg); color: var(--warning); }
+
+    /* Checklist */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .check-item:hover { background: #f9fafb; }
+    .check-item input { width: 18px; height: 18px; margin-top: 2px; cursor: pointer; accent-color: var(--success); }
+    .check-item.done { background: #f0fdf4; border-color: #bbf7d0; }
+    .check-title { font-weight: 600; font-size: 14px; }
+    .check-desc { font-size: 12.5px; color: var(--muted); }
+
+    /* Progress bar */
+    .progress-wrap { background: #e5e7eb; height: 10px; border-radius: 999px; overflow: hidden; margin: 10px 0 16px; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, #1a73e8, #22c55e); transition: width 0.3s; }
+
+    /* Tabs */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .char-counter { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .char-counter.over { color: var(--danger); }
+
+    .info-banner {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">📍</div>
+      <div>
+        <h1>GMB AI Pro</h1>
+        <span>Free Gemini Local SEO Suite</span>
+      </div>
+    </div>
+
+    <button class="nav-btn active" onclick="switchTab('dashboard', this)">🏠 Dashboard & Setup</button>
+    <button class="nav-btn" onclick="switchTab('reviews', this)">⭐ AI Review Responder</button>
+    <button class="nav-btn" onclick="switchTab('posts', this)">📝 AI Post & Offer Studio</button>
+    <button class="nav-btn" onclick="switchTab('seo', this)">🔍 Local SEO Optimizer</button>
+    <button class="nav-btn" onclick="switchTab('audit', this)">✅ Audit & 4-Week Plan</button>
+    <button class="nav-btn" onclick="switchTab('install', this)">💻 Install on Laptop</button>
+
+    <div class="sidebar-footer">
+      <div class="api-pill" onclick="openApiModal()">
+        <span><span class="dot warn" id="apiDot"></span><span id="apiStatusText">Gemini API: Not Set</span></span>
+        <span>⚙️</span>
+      </div>
+      <a href="https://business.google.com" target="_blank" class="btn btn-soft btn-sm" style="width:100%;">
+        🔗 Open Google Business
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="page-title" id="pageTitle">Dashboard & Business Setup</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="openApiModal()">🔑 Gemini API Key</button>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('install', document.querySelectorAll('.nav-btn')[5])">💻 Install on Laptop</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- TAB 1: DASHBOARD & SETUP -->
+      <section id="tab-dashboard" class="tab-pane active">
+        <div class="grid-4" style="margin-bottom:20px;">
+          <div class="stat-card">
+            <div class="stat-label">Business Profile</div>
+            <div class="stat-val" id="statBiz" style="font-size:16px;color:#111827;">Not Saved</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Audit Score</div>
+            <div class="stat-val" id="statAudit">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">AI Mode</div>
+            <div class="stat-val" id="statMode" style="font-size:16px;color:var(--warning);">Prompt Copy</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Cost</div>
+            <div class="stat-val" style="color:var(--success);">₹0 / Free</div>
+          </div>
+        </div>
+
+        <div class="info-banner">
+          <strong>2 Free Ways to Run AI:</strong> (1) Apna free <strong>Gemini API Key</strong> (<a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>) daal kar yahin 1-click generate karein, <strong>YA</strong> (2) bina API key ke <strong>"Copy Prompt for Gemini"</strong> button dabakar apne Gemini subscription me direct paste karein!
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🏢 Business Profile Setup (Ek Baar Save Karein)</div>
+              <div class="card-sub">Ye details aapke browser me locally save hongi — saare AI tools automatically inka use karenge.</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-outline btn-sm" onclick="exportData()">⬇️ Backup JSON</button>
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">⬆️ Restore JSON</button>
+              <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Business Name *</label>
+              <input type="text" id="bizName" placeholder="e.g. Kelly's Photography" />
+            </div>
+            <div class="form-group">
+              <label>Primary GMB Category *</label>
+              <input type="text" id="bizCategory" placeholder="e.g. Wedding Photographer / Photography Studio" />
+            </div>
+            <div class="form-group">
+              <label>City & Service Areas *</label>
+              <input type="text" id="bizCity" placeholder="e.g. Digboi, Tinsukia, Assam & Arunachal Pradesh" />
+            </div>
+            <div class="form-group">
+              <label>Phone / WhatsApp Number</label>
+              <input type="tel" id="bizPhone" placeholder="e.g. +91 7002083119" />
+            </div>
+            <div class="form-group">
+              <label>Website / Instagram Link</label>
+              <input type="url" id="bizWeb" placeholder="e.g. https://www.kellysphotography.in" />
+            </div>
+            <div class="form-group">
+              <label>Google Review Direct Link (GMB Dashboard se copy karein)</label>
+              <input type="url" id="bizReviewLink" placeholder="https://g.page/r/..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Top Services & Target Local Keywords (comma-separated)</label>
+            <input type="text" id="bizKeywords" placeholder="e.g. Candid wedding photography, bridal shoot, pre-wedding Tawang, cinematography, drone shoot" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveProfile()">💾 Save Business Profile</button>
+            <button class="btn btn-outline" onclick="openApiModal()">🔑 Setup Free Gemini API Key</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: AI REVIEW RESPONDER -->
+      <section id="tab-reviews" class="tab-pane">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">⭐ AI Review Reply Generator</div>
+                <div class="card-sub">Customer ka Google review paste karein — 3 natural SEO-friendly replies paayein.</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Customer Name (Optional)</label>
+                <input type="text" id="revCustomer" placeholder="e.g. Rahul Sharma" />
+              </div>
+              <div class="form-group">
+                <label>Star Rating</label>
+                <select id="revStars">
+                  <option value="5">⭐⭐⭐⭐⭐ (5 Stars - Happy)</option>
+                  <option value="4">⭐⭐⭐⭐ (4 Stars - Good)</option>
+                  <option value="3">⭐⭐⭐ (3 Stars - Average)</option>
+                  <option value="2">⭐⭐ (2 Stars - Unhappy)</option>
+                  <option value="1">⭐ (1 Star - Complaint)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Language</label>
+              <select id="revLang">
+                <option value="English">Indian English</option>
+                <option value="Hinglish">Hinglish (Roman Hindi)</option>
+                <option value="Hindi">Hindi (Devanagari)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Customer Review Text *</label>
+              <textarea id="revText" placeholder="Paste customer's Google review here..."></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnGenReview" onclick="generateReviewReplies()">✨ Generate 3 AI Replies</button>
+              <button class="btn btn-outline" onclick="copyPromptOnly('review')">📋 Copy Prompt for Gemini</button>
+            </div>
+
+            <div id="reviewOutput"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📲 WhatsApp Review Request Sender</div>
+                <div class="card-sub">Khush customers ko direct WhatsApp par apna Google Review link bhejein.</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Customer Name *</label>
+              <input type="text" id="waName" placeholder="e.g. Anjali" />
+            </div>
+            <div class="form-group">
+              <label>Customer WhatsApp Number (10 digits, bina +91)</label>
+              <input type="tel" id="waPhone" placeholder="e.g. 9876543210" />
+            </div>
+            <div class="form-group">
+              <label>Service Given (Optional)</label>
+              <input type="text" id="waService" placeholder="e.g. Wedding Photography" />
+            </div>
+            <div class="form-group">
+              <label>Message Language</label>
+              <select id="waLang" onchange="previewWhatsApp()">
+                <option value="hinglish">Warm Hinglish</option>
+                <option value="english">Polite English</option>
+              </select>
+            </div>
+
+            <div class="output-box" id="waPreview" style="margin-bottom:14px;">Customer ka naam daalein, message preview yahan dikhega...</div>
+
+            <div class="btn-row">
+              <button class="btn btn-success" onclick="sendWhatsApp()">💬 Send on WhatsApp</button>
+              <button class="btn btn-outline" onclick="copyText(document.getElementById('waPreview').innerText)">📋 Copy Message</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AI POST & OFFER STUDIO -->
+      <section id="tab-posts" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📝 Google Business Post & Offer Studio</div>
+              <div class="card-sub">Weekly GMB Updates, Festival Offers, Events aur Service Spotlights banayein (max 1,500 chars).</div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Post Type</label>
+              <select id="postType">
+                <option value="What's New / Update">What's New / Update</option>
+                <option value="Special Offer / Discount">Special Offer / Discount</option>
+                <option value="Upcoming Event">Upcoming Event</option>
+                <option value="Product / Service Spotlight">Product / Service Spotlight</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Call-to-Action (CTA)</label>
+              <select id="postCta">
+                <option value="Call Now">Call Now</option>
+                <option value="Book Online">Book Online</option>
+                <option value="Learn More">Learn More</option>
+                <option value="Get Offer">Get Offer</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Language</label>
+              <select id="postLang">
+                <option value="English">Indian English</option>
+                <option value="Hinglish">Hinglish</option>
+                <option value="Hindi">Hindi (Devanagari)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Post Topic / Offer Details *</label>
+            <textarea id="postTopic" placeholder="e.g. Winter wedding season booking open! Early bird 10% off on candid + drone package for bookings this month."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnGenPost" onclick="generatePost()">✨ Generate GMB Post</button>
+            <button class="btn btn-outline" onclick="copyPromptOnly('post')">📋 Copy Prompt for Gemini</button>
+          </div>
+
+          <div id="postResultWrap" style="display:none; margin-top:16px;">
+            <div class="reply-head">
+              <span class="badge green">Ready for Google Business Profile</span>
+              <span class="char-counter" id="postCharCount">0 / 1500 chars</span>
+            </div>
+            <textarea id="postOutputText" rows="8" oninput="updateCounter('postOutputText','postCharCount',1500)"></textarea>
+            <div class="btn-row" style="margin-top:10px;">
+              <button class="btn btn-primary btn-sm" onclick="copyText(document.getElementById('postOutputText').value)">📋 Copy Post</button>
+              <a href="https://business.google.com" target="_blank" class="btn btn-outline btn-sm">🔗 Paste on GMB</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LOCAL SEO OPTIMIZER -->
+      <section id="tab-seo" class="tab-pane">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">📄 750-Char Business Description</div>
+            <div class="card-sub" style="margin-bottom:12px;">Google Business "From the business" section ke liye keyword-rich description.</div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" id="btnGenDesc" onclick="generateSeo('desc')">✨ Generate Description</button>
+              <button class="btn btn-outline btn-sm" onclick="copyPromptOnly('desc')">📋 Copy Prompt</button>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="reply-head">
+                <span class="badge">Max 750 characters</span>
+                <span class="char-counter" id="descCharCount">0 / 750</span>
+              </div>
+              <textarea id="descOutput" rows="6" placeholder="Generated description yahan aayega..." oninput="updateCounter('descOutput','descCharCount',750)"></textarea>
+              <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="copyText(document.getElementById('descOutput').value)">📋 Copy Description</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🛠️ 300-Char Service Description</div>
+            <div class="card-sub" style="margin-bottom:12px;">GMB Services tab me har service ke liye crisp 300-char SEO description.</div>
+            <div class="form-group">
+              <input type="text" id="serviceNameInput" placeholder="Service name daalein (e.g. Destination Pre-Wedding Shoot)" />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" id="btnGenService" onclick="generateSeo('service')">✨ Write Service Copy</button>
+              <button class="btn btn-outline btn-sm" onclick="copyPromptOnly('service')">📋 Copy Prompt</button>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="reply-head">
+                <span class="badge">Max 300 characters</span>
+                <span class="char-counter" id="srvCharCount">0 / 300</span>
+              </div>
+              <textarea id="srvOutput" rows="5" placeholder="Generated service description yahan aayega..." oninput="updateCounter('srvOutput','srvCharCount',300)"></textarea>
+              <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="copyText(document.getElementById('srvOutput').value)">📋 Copy Service Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">❓ 5 High-Intent GMB Q&A Generator</div>
+              <div class="card-sub">Apne GMB profile ke Q&A section me ye 5 sawal-jawab khud post karein — local ranking aur trust dono badhta hai.</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" id="btnGenQa" onclick="generateSeo('qa')">✨ Generate 5 Q&As</button>
+              <button class="btn btn-outline btn-sm" onclick="copyPromptOnly('qa')">📋 Copy Prompt</button>
+            </div>
+          </div>
+          <div id="qaOutput" class="output-box" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: AUDIT & 4-WEEK CALENDAR -->
+      <section id="tab-audit" class="tab-pane">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">✅ 10-Point GMB Ranking Audit</div>
+                <div class="card-sub">Jo cheezein aapne GMB me complete kar li hain unhe tick karein.</div>
+              </div>
+              <span class="badge green" id="auditBadge">0 / 10 Done</span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-bar" id="auditBar" style="width:0%"></div>
+            </div>
+            <div id="checklistContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📅 4-Week GMB Content Calendar</div>
+                <div class="card-sub">Har hafte 3 posts (total 12 ideas) — aapke business aur city ke hisaab se.</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Current Month / Upcoming Season or Festival</label>
+              <input type="text" id="calSeason" placeholder="e.g. December-January Wedding & New Year Season" />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnGenCal" onclick="generateCalendar()">✨ Generate 4-Week Plan</button>
+              <button class="btn btn-outline" onclick="copyPromptOnly('calendar')">📋 Copy Prompt for Gemini</button>
+            </div>
+            <div id="calOutput" class="output-box" style="display:none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: INSTALL ON LAPTOP -->
+      <section id="tab-install" class="tab-pane">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">💻 Laptop Desktop par App Icon ki Tarah Kaise Lagayein</div>
+          <div class="card-sub" style="margin-bottom:18px;">Is tool ko aap 100% free bina kisi server ke apne laptop me desktop app ki tarah chala sakte hain:</div>
+
+          <div class="reply-card">
+            <strong>Method 1: Sabse Aasaan (Direct Offline Laptop Shortcut)</strong>
+            <ol style="margin:10px 0 0 20px; font-size:14px;">
+              <li>Is downloaded <code>gmb_ai_pro.html</code> file ko apne laptop ke ek permanent folder me rakh dein (jaise <code>Documents/GMB-AI-Pro/</code>).</li>
+              <li>File par <strong>Right-click → Send to → Desktop (create shortcut)</strong> karein (Windows 11 me: Right-click → Show more options → Send to → Desktop).</li>
+              <li>Ab aapke Desktop par iska icon ban gaya! Double-click karein aur Chrome/Edge me direct open ho jayega.</li>
+            </ol>
+          </div>
+
+          <div class="reply-card">
+            <strong>Method 2: Real Chrome / Edge App Window (Bina Address Bar ke)</strong>
+            <ol style="margin:10px 0 0 20px; font-size:14px;">
+              <li>Is file ko <strong>Google Chrome</strong> me open karein.</li>
+              <li>Upar right side me <strong>3 dots (⋮) → Cast, save, and share → Create shortcut...</strong> par click karein.</li>
+              <li>Naam rakhein <strong>GMB AI Pro</strong>, <strong>"Open as window"</strong> par tick lagayein, aur <strong>Create</strong> daba dein.</li>
+              <li>Desktop par bilkul software jaisa app icon aa jayega!</li>
+            </ol>
+          </div>
+
+          <div class="reply-card">
+            <strong>Method 3: Free Online Link (GitHub Pages / Netlify Drop)</strong>
+            <ol style="margin:10px 0 0 20px; font-size:14px;">
+              <li>Agar aap ise mobile + laptop dono par online URL se chalana chahte hain, to <strong>app.netlify.com/drop</strong> kholein.</li>
+              <li><code>gmb_ai_pro.html</code> ka naam <code>index.html</code> karke folder ko drag & drop kar dein — lifetime free HTTPS web link mil jayega!</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Gemini API Key Modal -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title">🔑 Free Gemini API Key Setup</div>
+        <button class="btn btn-outline btn-sm" onclick="closeApiModal()">✕</button>
+      </div>
+      <p style="font-size:13.5px; color:var(--muted); margin-bottom:14px;">
+        Direct 1-click AI generation ke liye Google AI Studio se apna free Gemini API Key lein. Key sirf aapke apne browser (localStorage) me save hoti hai — kahin aur nahi jaati.
+      </p>
+      <ol style="margin:0 0 16px 18px; font-size:13px; color:#374151;">
+        <li><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--primary); font-weight:600;">aistudio.google.com/app/apikey</a> par jaayein aur Google account se login karein.</li>
+        <li><strong>"Create API key"</strong> par click karein aur key copy karein.</li>
+        <li>Neeche paste karke Save daba dein.</li>
+      </ol>
+      <div class="form-group">
+        <label>Gemini API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      </div>
+      <div class="form-group">
+        <label>Gemini Model</label>
+        <select id="apiModelSelect" onchange="toggleCustomModel()">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended — Fastest & Free Tier)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Gemini 3.8 Flash — High Quality)</option>
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4 Hydrogen — Smart & Fast)</option>
+          <option value="gemini-4-neon">gemini-4-neon (Gemini 4 Neon — Advanced)</option>
+          <option value="gemini-4-carbon">gemini-4-carbon (Gemini 4 Carbon — Flagship)</option>
+          <option value="custom">Custom Model ID (Future Models ke liye)</option>
+        </select>
+      </div>
+      <div class="form-group" id="customModelWrap" style="display:none;">
+        <label>Custom Model ID</label>
+        <input type="text" id="customModelInput" placeholder="e.g. gemini-3.5-flash-lite ya naya model ID" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveApiKey()">💾 Save API Key</button>
+        <button class="btn btn-outline" onclick="clearApiKey()">🗑️ Remove Key</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const AUDIT_ITEMS = [
+      { id: 'a1', title: 'Exact Business Name & Primary Category', desc: 'Business name me spam keywords na hon aur primary category 100% accurate ho.' },
+      { id: 'a2', title: 'Secondary Categories Added (3–5)', desc: 'Apni related services ke liye secondary categories add karein.' },
+      { id: 'a3', title: '750-Char Keyword-Rich Description', desc: 'City name aur main services naturally description me shaamil hon.' },
+      { id: 'a4', title: 'Complete Services & Pricing List', desc: 'Har service ke saath 300-char description aur starting price/info add karein.' },
+      { id: 'a5', title: 'Logo, Cover Photo & 15+ Real Photos', desc: 'Work photos, team, workspace/studio aur recent projects upload karein.' },
+      { id: 'a6', title: 'Weekly GMB Posts Active', desc: 'Har hafte kam se kam 1-2 updates ya offers post karein.' },
+      { id: 'a7', title: '100% Reviews Replied Within 48 Hours', desc: 'Har positive aur negative review par polite aur local-SEO reply dein.' },
+      { id: 'a8', title: '5+ Self-Posted Q&As Live', desc: 'Common customer questions (pricing, booking, timing) khud add aur answer karein.' },
+      { id: 'a9', title: 'WhatsApp / Website / Social Links Connected', desc: 'GMB profile me website, Instagram, Facebook aur phone number verified ho.' },
+      { id: 'a10', title: 'Consistent NAP (Name, Address, Phone)', desc: 'Website, Justdial, Instagram aur GMB par exact same address & phone number ho.' }
+    ];
+
+    const TAB_TITLES = {
+      dashboard: 'Dashboard & Business Setup',
+      reviews: 'AI Review Responder & WhatsApp Request',
+      posts: 'AI Post & Offer Studio',
+      seo: 'Local SEO Optimizer',
+      audit: 'Audit Checklist & 4-Week Calendar',
+      install: 'Install on Laptop'
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById('pageTitle').innerText = TAB_TITLES[tabId] || 'GMB AI Pro';
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function getProfile() {
+      try {
+        return JSON.parse(localStorage.getItem('gmb_profile') || '{}');
+      } catch { return {}; }
+    }
+
+    function loadProfile() {
+      const p = getProfile();
+      document.getElementById('bizName').value = p.name || '';
+      document.getElementById('bizCategory').value = p.category || '';
+      document.getElementById('bizCity').value = p.city || '';
+      document.getElementById('bizPhone').value = p.phone || '';
+      document.getElementById('bizWeb').value = p.web || '';
+      document.getElementById('bizReviewLink').value = p.reviewLink || '';
+      document.getElementById('bizKeywords').value = p.keywords || '';
+      document.getElementById('statBiz').innerText = p.name || 'Not Saved';
+      previewWhatsApp();
+    }
+
+    function saveProfile() {
+      const p = {
+        name: document.getElementById('bizName').value.trim(),
+        category: document.getElementById('bizCategory').value.trim(),
+        city: document.getElementById('bizCity').value.trim(),
+        phone: document.getElementById('bizPhone').value.trim(),
+        web: document.getElementById('bizWeb').value.trim(),
+        reviewLink: document.getElementById('bizReviewLink').value.trim(),
+        keywords: document.getElementById('bizKeywords').value.trim()
+      };
+      if (!p.name || !p.city) {
+        showToast('Kam se kam Business Name aur City zaroor daalein!');
+        return;
+      }
+      localStorage.setItem('gmb_profile', JSON.stringify(p));
+      document.getElementById('statBiz').innerText = p.name;
+      previewWhatsApp();
+      showToast('Business Profile save ho gaya!');
+    }
+
+    const RETIRED_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+    function getActiveModel() {
+      let m = localStorage.getItem('gmb_api_model') || 'gemini-3.5-flash-lite';
+      if (RETIRED_MODELS.includes(m)) {
+        m = 'gemini-3.5-flash-lite';
+        localStorage.setItem('gmb_api_model', m);
+      }
+      return m;
+    }
+    function toggleCustomModel() {
+      const isCustom = document.getElementById('apiModelSelect').value === 'custom';
+      document.getElementById('customModelWrap').style.display = isCustom ? 'block' : 'none';
+    }
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = localStorage.getItem('gmb_api_key') || '';
+      const savedModel = getActiveModel();
+      const sel = document.getElementById('apiModelSelect');
+      const presetValues = Array.from(sel.options).map(o => o.value).filter(v => v !== 'custom');
+      if (presetValues.includes(savedModel)) {
+        sel.value = savedModel;
+        document.getElementById('customModelInput').value = '';
+      } else {
+        sel.value = 'custom';
+        document.getElementById('customModelInput').value = savedModel;
+      }
+      toggleCustomModel();
+      document.getElementById('apiModal').classList.add('show');
+    }
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.remove('show');
+    }
+    function saveApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      let model = document.getElementById('apiModelSelect').value;
+      if (model === 'custom') {
+        model = document.getElementById('customModelInput').value.trim() || 'gemini-3.5-flash-lite';
+      }
+      localStorage.setItem('gmb_api_key', key);
+      localStorage.setItem('gmb_api_model', model);
+      updateApiStatus();
+      closeApiModal();
+      showToast(key ? `API Key & ${model} save ho gaya!` : 'API Key hata di gayi.');
+    }
+    function clearApiKey() {
+      localStorage.removeItem('gmb_api_key');
+      document.getElementById('apiKeyInput').value = '';
+      updateApiStatus();
+      showToast('API Key removed.');
+    }
+    function updateApiStatus() {
+      const key = localStorage.getItem('gmb_api_key');
+      const dot = document.getElementById('apiDot');
+      const txt = document.getElementById('apiStatusText');
+      const stat = document.getElementById('statMode');
+      if (key) {
+        dot.className = 'dot ok';
+        txt.innerText = 'Gemini API: Connected';
+        stat.innerText = 'Direct Gemini AI';
+        stat.style.color = 'var(--success)';
+      } else {
+        dot.className = 'dot warn';
+        txt.innerText = 'Gemini API: Not Set';
+        stat.innerText = 'Prompt Copy Mode';
+        stat.style.color = 'var(--warning)';
+      }
+    }
+
+    function copyText(text) {
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => showToast('Clipboard me copy ho gaya!'));
+    }
+
+    function updateCounter(inputId, counterId, maxLen) {
+      const len = document.getElementById(inputId).value.length;
+      const el = document.getElementById(counterId);
+      el.innerText = `${len} / ${maxLen}`;
+      el.classList.toggle('over', len > maxLen);
+    }
+
+    function buildPrompt(type) {
+      const p = getProfile();
+      const bizCtx = `Business Name: ${p.name || '[Your Business]'}\nCategory: ${p.category || '[Category]'}\nCity/Area: ${p.city || '[City]'}\nServices/Keywords: ${p.keywords || '[Keywords]'}\nPhone: ${p.phone || ''}\nWebsite: ${p.web || ''}`;
+
+      if (type === 'review') {
+        const cust = document.getElementById('revCustomer').value.trim() || 'Customer';
+        const stars = document.getElementById('revStars').value;
+        const lang = document.getElementById('revLang').value;
+        const text = document.getElementById('revText').value.trim();
+        return `You are a Local SEO expert for Google Business Profile.\n${bizCtx}\n\nCustomer Name: ${cust}\nRating: ${stars} Stars\nReview: "${text}"\n\nWrite 3 natural, warm, human-sounding replies in ${lang} (do not sound robotic):\n1. Option 1: Short & Warm\n2. Option 2: Detailed & Personal\n3. Option 3: Local SEO Boosted (naturally include 1 service keyword and city name)\n\nLabel each clearly as "Option 1:", "Option 2:", "Option 3:".`;
+      }
+      if (type === 'post') {
+        const pType = document.getElementById('postType').value;
+        const cta = document.getElementById('postCta').value;
+        const lang = document.getElementById('postLang').value;
+        const topic = document.getElementById('postTopic').value.trim();
+        return `You are a Google Business Profile copywriter.\n${bizCtx}\n\nWrite a high-converting GMB "${pType}" post in ${lang} about:\n"${topic}"\n\nRules:\n- Keep it strictly under 1,300 characters.\n- Strong hook in first line.\n- Naturally weave in 2 local keywords + city name.\n- End with a clear "${cta}" CTA including phone/website if available.\n- Add 1 short "Photo Idea:" line at the very end.`;
+      }
+      if (type === 'desc') {
+        return `Write a compelling Google Business Profile "From the business" description.\n${bizCtx}\n\nRules:\n- Strictly under 720 characters (hard limit 750).\n- Natural, trustworthy Indian English.\n- Highlight core services, city/service areas, and why clients trust us.\n- Output ONLY the final description text.`;
+      }
+      if (type === 'service') {
+        const srv = document.getElementById('serviceNameInput').value.trim() || 'Core Service';
+        return `Write a crisp Google Business Profile service description for the service: "${srv}".\n${bizCtx}\n\nRules:\n- Strictly under 285 characters (hard limit 300).\n- Mention the city naturally and focus on client benefit.\n- Output ONLY the final description text.`;
+      }
+      if (type === 'qa') {
+        return `Generate 5 high-intent Google Business Profile Q&As (Questions & Answers) that customers commonly search before booking.\n${bizCtx}\n\nRules:\n- Format clearly as Q1/A1 to Q5/A5.\n- Keep answers concise, helpful, and naturally include local keywords & city name.`;
+      }
+      if (type === 'calendar') {
+        const season = document.getElementById('calSeason').value.trim() || 'Upcoming Month';
+        return `Create a practical 4-Week Google Business Profile Posting Calendar (3 posts per week = 12 posts total) for "${season}".\n${bizCtx}\n\nFor each post include:\n- Week & Day\n- Post Type (Update / Offer / Showcase / Tip)\n- Post Headline & 1-line idea\n- Photo/Reel visual suggestion`;
+      }
+      return '';
+    }
+
+    function copyPromptOnly(type) {
+      const prompt = buildPrompt(type);
+      copyText(prompt);
+      showToast('Prompt copy ho gaya! Ab Gemini me paste karein.');
+    }
+
+    async function callGemini(prompt, btnId) {
+      const apiKey = localStorage.getItem('gmb_api_key');
+      const model = getActiveModel();
+      if (!apiKey) {
+        copyText(prompt);
+        showToast('API Key set nahi hai — Prompt copy ho gaya! Gemini me paste karein ya API Key add karein.');
+        return null;
+      }
+      const btn = document.getElementById(btnId);
+      const orig = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = '⏳ Generating...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || 'API Error');
+        }
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.';
+      } catch (err) {
+        showToast('Error: ' + err.message);
+        return null;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = orig;
+      }
+    }
+
+    async function generateReviewReplies() {
+      if (!document.getElementById('revText').value.trim()) {
+        showToast('Pehle customer ka review paste karein!');
+        return;
+      }
+      const out = await callGemini(buildPrompt('review'), 'btnGenReview');
+      if (!out) return;
+      const box = document.getElementById('reviewOutput');
+      box.innerHTML = `<div class="output-box">${escapeHtml(out)}</div><div class="btn-row" style="margin-top:10px;"><button class="btn btn-outline btn-sm" onclick="copyText(\`${escapeJs(out)}\`)">📋 Copy All Replies</button></div>`;
+    }
+
+    async function generatePost() {
+      if (!document.getElementById('postTopic').value.trim()) {
+        showToast('Post topic ya offer details daalein!');
+        return;
+      }
+      const out = await callGemini(buildPrompt('post'), 'btnGenPost');
+      if (!out) return;
+      document.getElementById('postResultWrap').style.display = 'block';
+      document.getElementById('postOutputText').value = out.trim();
+      updateCounter('postOutputText', 'postCharCount', 1500);
+    }
+
+    async function generateSeo(type) {
+      const btnMap = { desc: 'btnGenDesc', service: 'btnGenService', qa: 'btnGenQa' };
+      const out = await callGemini(buildPrompt(type), btnMap[type]);
+      if (!out) return;
+      if (type === 'desc') {
+        document.getElementById('descOutput').value = out.trim();
+        updateCounter('descOutput', 'descCharCount', 750);
+      } else if (type === 'service') {
+        document.getElementById('srvOutput').value = out.trim();
+        updateCounter('srvOutput', 'srvCharCount', 300);
+      } else if (type === 'qa') {
+        const el = document.getElementById('qaOutput');
+        el.style.display = 'block';
+        el.innerText = out.trim();
+      }
+    }
+
+    async function generateCalendar() {
+      const out = await callGemini(buildPrompt('calendar'), 'btnGenCal');
+      if (!out) return;
+      const el = document.getElementById('calOutput');
+      el.style.display = 'block';
+      el.innerText = out.trim();
+    }
+
+    /* WhatsApp Review Request */
+    function previewWhatsApp() {
+      const p = getProfile();
+      const name = document.getElementById('waName').value.trim() || '[Customer Name]';
+      const srv = document.getElementById('waService').value.trim();
+      const lang = document.getElementById('waLang').value;
+      const biz = p.name || '[Your Business Name]';
+      const link = p.reviewLink || '[Add Google Review Link in Dashboard]';
+
+      let msg = '';
+      if (lang === 'hinglish') {
+        msg = `Hi ${name} ji! 🙏\n${biz} ke saath${srv ? ' ' + srv + ' ke liye' : ''} judne ke liye dil se shukriya.\n\nAgar aapko hamara kaam pasand aaya, to please 30 seconds nikaal kar Google par apna review zaroor share karein — aapka ek chhota sa feedback hamare liye bahut maayne rakhta hai:\n${link}\n\nThank you so much! 😊`;
+      } else {
+        msg = `Hi ${name}, thank you so much for choosing ${biz}${srv ? ' for ' + srv : ''}! 🙏\n\nIf you had a great experience with us, could you spare 30 seconds to leave a quick Google review? It really helps our local business grow:\n${link}\n\nWarm regards,\n${biz}`;
+      }
+      document.getElementById('waPreview').innerText = msg;
+    }
+
+    function sendWhatsApp() {
+      const phone = document.getElementById('waPhone').value.replace(/\D/g, '');
+      const msg = document.getElementById('waPreview').innerText;
+      const num = phone.length === 10 ? '91' + phone : phone;
+      const url = num ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    ['waName', 'waService'].forEach(id => {
+      document.getElementById(id).addEventListener('input', previewWhatsApp);
+    });
+
+    /* Audit Checklist */
+    function renderChecklist() {
+      const saved = JSON.parse(localStorage.getItem('gmb_audit') || '{}');
+      const wrap = document.getElementById('checklistContainer');
+      wrap.innerHTML = '';
+      let doneCount = 0;
+
+      AUDIT_ITEMS.forEach(item => {
+        const isDone = !!saved[item.id];
+        if (isDone) doneCount++;
+        const div = document.createElement('label');
+        div.className = 'check-item' + (isDone ? ' done' : '');
+        div.innerHTML = `
+          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleAudit('${item.id}', this.checked)">
+          <div>
+            <div class="check-title">${item.title}</div>
+            <div class="check-desc">${item.desc}</div>
+          </div>`;
+        wrap.appendChild(div);
+      });
+
+      const pct = Math.round((doneCount / AUDIT_ITEMS.length) * 100);
+      document.getElementById('auditBadge').innerText = `${doneCount} / ${AUDIT_ITEMS.length} Done`;
+      document.getElementById('auditBar').style.width = pct + '%';
+      document.getElementById('statAudit').innerText = pct + '%';
+    }
+
+    function toggleAudit(id, checked) {
+      const saved = JSON.parse(localStorage.getItem('gmb_audit') || '{}');
+      saved[id] = checked;
+      localStorage.setItem('gmb_audit', JSON.stringify(saved));
+      renderChecklist();
+    }
+
+    /* Backup & Restore */
+    function exportData() {
+      const payload = {
+        profile: getProfile(),
+        audit: JSON.parse(localStorage.getItem('gmb_audit') || '{}')
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'gmb_ai_pro_backup.json';
+      a.click();
+      showToast('Backup file download ho gayi!');
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.profile) localStorage.setItem('gmb_profile', JSON.stringify(data.profile));
+          if (data.audit) localStorage.setItem('gmb_audit', JSON.stringify(data.audit));
+          loadProfile();
+          renderChecklist();
+          showToast('Backup restore ho gaya!');
+        } catch {
+          showToast('Invalid backup JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeJs(str) {
+      return str.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
+    }
+
+    /* Init */
+    loadProfile();
+    updateApiStatus();
+    renderChecklist();
+  </script>
+</body>
+</html>
